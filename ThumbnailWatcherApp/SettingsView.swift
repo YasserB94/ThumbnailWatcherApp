@@ -7,30 +7,47 @@
 
 import SwiftUI
 
+import SwiftUI
+
 struct SettingsView: View {
-    @AppStorage("monitoringOnLaunch")
-    private var monitoringOnLaunch = true
-    
-    @AppStorage("maxNumberOfProcesses")
-    private var maxNumberOfProcesses = 10
-    
-    
-   
-    
-    // FIXME: Text cut off by window width
+    @Bindable var settings: AppSettings
+
     var body: some View {
         Form {
-            Section("Monitoring"){
+            Section {
                 Toggle(
-                    "Start monitoring when the application launches",
-                    isOn: $monitoringOnLaunch
+                    "Start monitoring on launch",
+                    isOn: $settings.monitoringOnLaunch
                 )
+            } footer: {
+                Text("Automatically start monitoring on launch.")
             }
-        }.padding()
-        
+
+            Section {
+                Stepper(
+                    "Process limit: \(settings.terminationThreshold)",
+                    value: $settings.terminationThreshold,
+                    in: 1...50
+                )
+            } footer: {
+                Text("When \(settings.terminationThreshold + 1) processes are found all will be stopped.")
+            }
+
+            Section {
+                Stepper(
+                    "Check interval: \(settings.monitoringInterval) seconds",
+                    value: $settings.monitoringInterval,
+                    in: 1...60
+                )
+            } footer: {
+                Text("How often to check for running processes.")
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 460)
     }
 }
 
 #Preview {
-    SettingsView()
+    SettingsView(settings: AppSettings())
 }

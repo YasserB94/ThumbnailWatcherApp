@@ -9,16 +9,18 @@ import SwiftUI
 @main
 struct ThumbnailWatcherApp: App {
     @State private var vm:WatcherViewModel
+    @State private var settings:AppSettings
     
-    @AppStorage("monitoringOnLaunch")
-    private var monitoringOnLaunch = true
     
     init() {
         do {
             let vm = try WatcherViewModel()
             self._vm = State(initialValue: vm);
             
-            if monitoringOnLaunch {
+            let settings = AppSettings()
+            self._settings = State(initialValue: settings)
+            
+            if settings.monitoringOnLaunch {
                 vm.start()
             }
 
@@ -34,7 +36,7 @@ struct ThumbnailWatcherApp: App {
         .menuBarExtraStyle(.window)
         
         Settings{
-            SettingsView()
+            SettingsView( settings: self.settings)
         }
         
         Window("Diagnostics", id: "diagnostics") {
