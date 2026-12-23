@@ -45,7 +45,7 @@ final class WatcherViewModel {
         } catch is CancellationError {
           // Intentionally stopped.
         } catch {
-          print("Monitoring failed: \(error)")
+            fatalError("Monitoring Failed: \(error.localizedDescription)")
         }
       }
     }
