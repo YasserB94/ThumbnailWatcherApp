@@ -6,26 +6,48 @@
 //
 
 import SwiftUI
+import ThumbnailWatch
+
 @main
 struct ThumbnailWatcherApp: App {
     @State private var vm:WatcherViewModel
     @State private var settings:AppSettings
+    private let watcher: ThumbnailWatcher
     
     
     init() {
+        let settings = AppSettings()
+        self._settings = State(initialValue: settings)
+        
         do {
-            let vm = try WatcherViewModel()
+            let watcher = try ThumbnailWatcher(
+                onTerminated: { terminatedProcesses in
+                    print("Terminated \(terminatedProcesses.count) processes:")
+                    for p in terminatedProcesses {
+                        print(" \(p.info.name)")
+                    }
+                },
+                onBeforeTerminationCallback: { process, filePaths in
+                    print("About to terminate process: \(process.name)")
+                    print(" Open files: ")
+                    for f in filePaths {
+                        print("    \(f)")
+                    }
+                },
+                // TODO: Setting
+                terminationThreshold: settings.terminationThreshold,
+                interval: .seconds(settings.monitoringInterval),
+                processNames: ["bat"]
+            )
+            self.watcher = watcher
+            let vm = WatcherViewModel(watcher: watcher)
             self._vm = State(initialValue: vm);
-            
-            let settings = AppSettings()
-            self._settings = State(initialValue: settings)
-            
-            if settings.monitoringOnLaunch {
-                vm.start()
-            }
-
         }catch {
             fatalError("App Boot Failed \(error.localizedDescription)")
+        }
+        
+        if self.settings.monitoringOnLaunch {
+            self.vm.start()
         }
     }
     
@@ -34,6 +56,24 @@ struct ThumbnailWatcherApp: App {
             MenubarView(vm:self.vm)
         }
         .menuBarExtraStyle(.window)
+        .onChange(of: self.settings.monitoringInterval) {
+            Task {
+                do{
+                    try await  self.watcher.setInterval(.seconds(self.settings.monitoringInterval))
+                }catch{
+                    fatalError("Failed to update watcher interval: \(error.localizedDescription)")
+                }
+            }
+        }
+        .onChange(of: self.settings.terminationThreshold){
+            Task{
+                do{
+                    try await self.watcher.setTerminationThreshold(self.settings.terminationThreshold)
+                }catch{
+                    fatalError("Failed to update watcher termination threshold: \(error.localizedDescription)")
+                }
+            }
+        }
         
         Settings{
             SettingsView( settings: self.settings)

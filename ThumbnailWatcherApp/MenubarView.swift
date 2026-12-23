@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import ThumbnailWatch
 
 struct MenubarView: View {
     let vm:WatcherViewModel
@@ -68,11 +69,6 @@ struct MenubarView: View {
                     .foregroundStyle(.secondary)
                 
             }
-            if(vm.isWatching){
-                Text("\(vm.observedProcessCount) / \(vm.processTerminationTreshold + 1)")
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-            }
         }
         .frame(maxWidth: .infinity, alignment: .center)
         .task {
@@ -85,7 +81,7 @@ struct MenubarView: View {
 }
 
 #Preview {
-    if let vm = try? WatcherViewModel() {
-        MenubarView(vm: vm)
+    if let watcher = try? ThumbnailWatcher(onTerminated: {processes in }, processNames: []) {
+        MenubarView(vm:WatcherViewModel(watcher: watcher))
     }
 }
