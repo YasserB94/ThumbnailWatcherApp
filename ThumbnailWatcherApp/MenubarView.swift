@@ -16,9 +16,37 @@ struct MenubarView: View {
             monitorStatus
             Divider()
             VStack(spacing: 8){
-                monitorToggle
-                diagnosticWindowToggle
-                quitButton
+                MenubarButtonView(
+                    title: vm.isWatching ? "Stop monitoring" : "Start monitoring",
+                    sysImage: vm.isWatching ? "stop.fill" : "play.fill",
+                    shortcut:("T")
+                ){
+                    guard vm.isWatching else {
+                        vm.start()
+                        return
+                    }
+                    Task {
+                        await vm.stop()
+                    }
+                }
+                .tint(vm.isWatching ? .red : .accentColor)
+                .buttonStyle(.borderedProminent)
+                MenubarButtonView(
+                    title: "Open Diagnostics",
+                    sysImage: "ladybug.fill",
+                    shortcut:"D"
+                ){
+                    // Menu bar app is background - bring to foreground so the window is visible
+                    NSApplication.shared.activate()
+                    openWindow(id: "diagnostics")
+                }
+            }
+            MenubarButtonView(
+                title: "Quit Application",
+                sysImage: "escape",
+                shortcut:"Q"
+            ){
+                NSApplication.shared.terminate(nil)
             }
         }
         .padding()
@@ -36,7 +64,7 @@ struct MenubarView: View {
                 
             }
             if(vm.isWatching){
-                Text("\(vm.observedProcessCount) / \(vm.observedProcessCount)")
+                Text("\(vm.observedProcessCount) / \(vm.processTerminationTreshold + 1)")
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
@@ -48,66 +76,7 @@ struct MenubarView: View {
         
     }
     
-    var monitorToggle: some View {
-        Button {
-            if vm.isWatching {
-                Task {
-                    await vm.stop()
-                }
-            } else {
-                vm.start()
-            }
-        } label: {
-            HStack{
-                Label(
-                    vm.isWatching ? "Stop monitoring" : "Start monitoring",
-                    systemImage: vm.isWatching ? "stop.fill" : "play.fill"
-                )
-                Spacer()
-                Text("⌘T")
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(vm.isWatching ? .red : .accentColor)
-        .keyboardShortcut("t")
-    }
     
-    var diagnosticWindowToggle: some View {
-        Button{
-            // Menu bar app is background - bring to foreground so the window is visible
-            NSApplication.shared.activate()
-            openWindow(id: "diagnostics")
-        } label: {
-            HStack {
-                Label("Open Diagnostics", systemImage: "ladybug.fill")
-                Spacer()
-                Text("⌘D")
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth:.infinity)
-            
-        }
-        .buttonStyle(.borderedProminent)
-        .keyboardShortcut("d")
-    }
-    
-    var quitButton: some View {
-        Button {
-            NSApplication.shared.terminate(nil)
-        }label: {
-            HStack{
-                Label("Quit ThumbnailWatcher", systemImage: "escape")
-                    .frame(maxWidth: .infinity)
-Spacer()
-                Text("⌘Q")
-                    .foregroundStyle(.secondary)
-
-            }
-        }
-        .keyboardShortcut("q")
-    }
 }
 
 #Preview {
