@@ -10,6 +10,15 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/YasserB94/ThumbnailWatcher",
+      "version": {
+        "up-to-next-major-version": "0.1.0",
+      },
+    },
+  ],
   "files": [
     { "kind": "folder", "path": "ThumbnailWatcherApp", "target-membership": [ "ThumbnailWatcherApp" ] },
     { "kind": "folder", "path": "ThumbnailWatcherAppTests", "target-membership": [ "ThumbnailWatcherAppTests" ] },
@@ -34,6 +43,13 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "package": "ThumbnailWatcher",
+          "product-name": "ThumbnailWatch",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",

@@ -1,0 +1,15 @@
+{
+  "originHash" : "c2deee37bce65db062d16055cf2e15ac1af2f714a7d7adece2ed134372ccb49e",
+  "pins" : [
+    {
+      "identity" : "thumbnailwatcher",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/YasserB94/ThumbnailWatcher",
+      "state" : {
+        "revision" : "278ea8b8d7375da133237547c9f61436bc9bf7c9",
+        "version" : "0.1.0"
+      }
+    }
+  ],
+  "version" : 3
+}
