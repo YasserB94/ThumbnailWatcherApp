@@ -7,6 +7,7 @@
 
 import SwiftUI
 import ThumbnailWatch
+import SwiftData
 
 @main
 struct ThumbnailWatcherApp: App {
@@ -14,12 +15,16 @@ struct ThumbnailWatcherApp: App {
     @State private var settings:AppSettings
     private let watcher: ThumbnailWatcher
     
+    private let diagnostics:ModelContainer
+    
     
     init() {
         let settings = AppSettings()
         self._settings = State(initialValue: settings)
         
         do {
+            let diagnostics = try ModelContainer(for: DiagnosticEntry.self)
+            self.diagnostics = diagnostics
             let watcher = try ThumbnailWatcher(
                 onTerminated: { terminatedProcesses in
                     print("Terminated \(terminatedProcesses.count) processes:")
@@ -28,13 +33,11 @@ struct ThumbnailWatcherApp: App {
                     }
                 },
                 onBeforeTerminationCallback: { process, filePaths in
-                    print("About to terminate process: \(process.name)")
-                    print(" Open files: ")
-                    for f in filePaths {
-                        print("    \(f)")
-                    }
+                    let ctx = ModelContext(diagnostics)
+                    let entry = DiagnosticEntry(process: process, filePaths: filePaths)
+                    ctx.insert(entry)
+                    try ctx.save()
                 },
-                // TODO: Setting
                 terminationThreshold: settings.terminationThreshold,
                 interval: .seconds(settings.monitoringInterval),
                 processNames: ["bat"]

@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-import SwiftUI
-
 struct SettingsView: View {
     @Bindable var settings: AppSettings
 
