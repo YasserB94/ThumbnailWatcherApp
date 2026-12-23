@@ -12,18 +12,15 @@ struct MenubarView: View {
     @Environment(\.openWindow) private var openWindow
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(spacing: 8) {
             monitorStatus
             Divider()
-            monitorToggle
-            
-            Divider()
-            Button("Open Diagnostics...") {
-                // Menu bar app is background - bring to foreground so the window is visible
-                NSApplication.shared.activate()
-                openWindow(id: "diagnostics")
+            VStack(spacing: 8){
+                monitorToggle
+                diagnosticWindowToggle
+                quitButton
+
             }
-            quitButton
         }
         .padding()
         .frame(width: 260)
@@ -37,6 +34,7 @@ struct MenubarView: View {
             Text(vm.isWatching ? "Monitoring active" : "Monitoring stopped")
                 .foregroundStyle(.secondary)
         }
+        .frame(maxWidth: .infinity, alignment: .center)
     }
     
     var monitorToggle: some View {
@@ -49,22 +47,55 @@ struct MenubarView: View {
                 vm.start()
             }
         } label: {
-            Label(
-                vm.isWatching ? "Stop monitoring" : "Start monitoring",
-                systemImage: vm.isWatching ? "stop.fill" : "play.fill"
-            )
+            HStack{
+                Label(
+                    vm.isWatching ? "Stop monitoring" : "Start monitoring",
+                    systemImage: vm.isWatching ? "stop.fill" : "play.fill"
+                )
+                Spacer()
+                Text("⌘T")
+                    .foregroundStyle(.secondary)
+            }
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .tint(vm.isWatching ? .red : .accentColor)
+        .keyboardShortcut("t")
+    }
+    
+    var diagnosticWindowToggle: some View {
+        Button{
+            // Menu bar app is background - bring to foreground so the window is visible
+            NSApplication.shared.activate()
+            openWindow(id: "diagnostics")
+        } label: {
+            HStack {
+                Label("Open Diagnostics", systemImage: "ladybug.fill")
+                Spacer()
+                Text("⌘D")
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth:.infinity)
+            
+        }
+        .buttonStyle(.borderedProminent)
+        .keyboardShortcut("d")
     }
     
     var quitButton: some View {
-        Button("Quit ThumbnailWatcher") {
+        Button {
             NSApplication.shared.terminate(nil)
+        }label: {
+            HStack{
+                Label("Quit ThumbnailWatcher", systemImage: "escape")
+                    .frame(maxWidth: .infinity)
+Spacer()
+                Text("⌘Q")
+                    .foregroundStyle(.secondary)
+
+            }
         }
         .keyboardShortcut("q")
-        .buttonStyle(.plain)
     }
 }
 
