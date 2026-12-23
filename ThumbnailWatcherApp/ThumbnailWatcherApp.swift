@@ -25,5 +25,9 @@ struct ThumbnailWatcherApp: App {
             MenubarView(vm:self.vm)
         }
         .menuBarExtraStyle(.window)
+        
+        Window("Diagnostics", id: "diagnostics") {
+            DiagnosticsView()
+        }.defaultSize(width:800,height:800)
     }
 }
