@@ -12,8 +12,14 @@ import ThumbnailWatch
 @MainActor
 @Observable
 final class WatcherViewModel {
+    // TODO: Setting
+    private(set) var processTerminationTreshold = 10
     private let watcher: ThumbnailWatcher
+    
     private(set) var isWatching = false
+    private(set) var observedProcessCount = 0
+    
+    
     
     init(watcher:ThumbnailWatcher? = nil){
         let watcher = watcher ?? ThumbnailWatcher(
@@ -30,7 +36,8 @@ final class WatcherViewModel {
                     print("    \(f)")
                 }
             },
-            terminationThreshold: 5,
+            // TODO: Setting
+            terminationThreshold: 10,
             processNames: ["bat"]
         )
         self.watcher = watcher
@@ -66,5 +73,10 @@ final class WatcherViewModel {
     
     func stop() async {
         await watcher.stop()
+    }
+    
+    func refreshObservedProcesscount() async {
+        let snapshot = await watcher.processesSnapshot
+        self.observedProcessCount = snapshot.count
     }
 }

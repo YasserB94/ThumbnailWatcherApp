@@ -19,22 +19,33 @@ struct MenubarView: View {
                 monitorToggle
                 diagnosticWindowToggle
                 quitButton
-
             }
         }
         .padding()
         .frame(width: 260)
     }
     var monitorStatus: some View {
-        HStack {
-            Circle()
-                .fill(vm.isWatching ? Color.green : Color.secondary)
-                .frame(width: 8, height: 8)
-            
-            Text(vm.isWatching ? "Monitoring active" : "Monitoring stopped")
-                .foregroundStyle(.secondary)
+        VStack{
+            HStack {
+                Circle()
+                    .fill(vm.isWatching ? Color.green : Color.secondary)
+                    .frame(width: 8, height: 8)
+                
+                Text(vm.isWatching ? "Monitoring active" : "Monitoring stopped")
+                    .foregroundStyle(.secondary)
+                
+            }
+            if(vm.isWatching){
+                Text("\(vm.observedProcessCount) / \(vm.observedProcessCount)")
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
         }
         .frame(maxWidth: .infinity, alignment: .center)
+        .task {
+            await vm.refreshObservedProcesscount()
+        }
+        
     }
     
     var monitorToggle: some View {
