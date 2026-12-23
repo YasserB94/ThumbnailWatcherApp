@@ -6,18 +6,20 @@
 //
 
 import SwiftUI
-
 @main
 struct ThumbnailWatcherApp: App {
     @State private var vm:WatcherViewModel
     
-    init() {
-        self.vm = WatcherViewModel()
-        self.vm.start()
-    }
+    @AppStorage("monitoringOnLaunch")
+    private var monitoringOnLaunch = true
     
-    init(vm: WatcherViewModel = WatcherViewModel()) {
-        self.vm = vm
+    init() {
+        let vm = WatcherViewModel()
+        self._vm = State(initialValue: vm);
+        
+        if monitoringOnLaunch {
+            vm.start()
+        }
     }
     
     var body: some Scene {
@@ -26,8 +28,14 @@ struct ThumbnailWatcherApp: App {
         }
         .menuBarExtraStyle(.window)
         
+        Settings{
+            SettingsView()
+        }
+        
         Window("Diagnostics", id: "diagnostics") {
             DiagnosticsView()
         }.defaultSize(width:800,height:800)
+        
+        
     }
 }

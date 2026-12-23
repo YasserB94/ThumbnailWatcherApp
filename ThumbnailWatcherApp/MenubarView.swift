@@ -10,6 +10,7 @@ import SwiftUI
 struct MenubarView: View {
     let vm:WatcherViewModel
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
     
     var body: some View {
         VStack(spacing: 8) {
@@ -40,6 +41,10 @@ struct MenubarView: View {
                     NSApplication.shared.activate()
                     openWindow(id: "diagnostics")
                 }
+            }
+            MenubarButtonView(title: "Settings", sysImage: "gearshape", shortcut: ","){
+                NSApplication.shared.activate()
+                openSettings()
             }
             MenubarButtonView(
                 title: "Quit Application",
