@@ -14,11 +14,16 @@ struct ThumbnailWatcherApp: App {
     private var monitoringOnLaunch = true
     
     init() {
-        let vm = WatcherViewModel()
-        self._vm = State(initialValue: vm);
-        
-        if monitoringOnLaunch {
-            vm.start()
+        do {
+            let vm = try WatcherViewModel()
+            self._vm = State(initialValue: vm);
+            
+            if monitoringOnLaunch {
+                vm.start()
+            }
+
+        }catch {
+            fatalError("App Boot Failed \(error.localizedDescription)")
         }
     }
     

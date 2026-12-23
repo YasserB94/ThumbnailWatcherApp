@@ -11,6 +11,10 @@ struct SettingsView: View {
     @AppStorage("monitoringOnLaunch")
     private var monitoringOnLaunch = true
     
+    @AppStorage("maxNumberOfProcesses")
+    private var maxNumberOfProcesses = 10
+    
+    
    
     
     // FIXME: Text cut off by window width

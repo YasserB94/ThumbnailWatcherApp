@@ -21,8 +21,12 @@ final class WatcherViewModel {
     
     
     
-    init(watcher:ThumbnailWatcher? = nil){
-        let watcher = watcher ?? ThumbnailWatcher(
+    init(watcher:ThumbnailWatcher? = nil) throws{
+        if let watcher = watcher {
+            self.watcher = watcher
+            return
+        }
+        self.watcher = try ThumbnailWatcher(
             onTerminated: { terminatedProcesses in
                 print("Terminated \(terminatedProcesses.count) processes:")
                 for p in terminatedProcesses {
@@ -40,7 +44,8 @@ final class WatcherViewModel {
             terminationThreshold: 9,
             processNames: ["bat"]
         )
-        self.watcher = watcher
+        
+        
     }
     
     deinit {

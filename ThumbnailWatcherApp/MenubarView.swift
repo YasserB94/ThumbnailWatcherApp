@@ -85,5 +85,7 @@ struct MenubarView: View {
 }
 
 #Preview {
-    MenubarView(vm: WatcherViewModel())
+    if let vm = try? WatcherViewModel() {
+        MenubarView(vm: vm)
+    }
 }
