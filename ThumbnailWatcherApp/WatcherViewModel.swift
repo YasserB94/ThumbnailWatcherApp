@@ -13,6 +13,7 @@ import ThumbnailWatch
 @Observable
 final class WatcherViewModel {
     private let watcher: ThumbnailWatcher
+    private(set) var isWatching = false
     
     init(watcher:ThumbnailWatcher? = nil){
         let watcher = watcher ?? ThumbnailWatcher(
@@ -35,9 +36,24 @@ final class WatcherViewModel {
         self.watcher = watcher
     }
     
-    func start() {
-    print("Start")
+    deinit {
+      let watcher = self.watcher
+
       Task {
+        await watcher.stop()
+      }
+    }
+    
+    func start() {
+        guard !isWatching else {
+            // TODO: Throw here
+            return;
+        }
+        isWatching = true
+      Task { [weak self, watcher] in
+          defer {
+              self?.isWatching = false
+          }
         do {
           try await watcher.start()
         } catch is CancellationError {
@@ -48,5 +64,7 @@ final class WatcherViewModel {
       }
     }
     
-
+    func stop() async {
+        await watcher.stop()
+    }
 }
