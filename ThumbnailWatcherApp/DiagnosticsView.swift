@@ -8,42 +8,60 @@
 import SwiftUI
 import SwiftData
 struct DiagnosticsView: View {
-    @Query(sort: \DiagnosticEntry.createdAt, order: .reverse)
-    private var entries: [DiagnosticEntry]
-
+    @Query private var entries: [DiagnosticEntry]
+    
+    @State private var sortOrder = [
+        KeyPathComparator(\DiagnosticEntry.createdAt, order: .reverse)
+    ]
+    private var sortedEntries: [DiagnosticEntry] {
+        entries.sorted(using: sortOrder)
+    }
+    
+    @State private var selectedID: DiagnosticEntry.ID?
+    
+    private var selectedEntry:DiagnosticEntry? {
+        entries.first(where:{$0.id == self.selectedID})
+    }
+    
     var body: some View {
-        Table(entries) {
-            TableColumn("Date") { entry in
-                Text(entry.createdAt.formatted())
+        VSplitView {
+            Table(sortedEntries, selection: $selectedID, sortOrder: $sortOrder) {
+                TableColumn("Date", value: \.createdAt) { entry in
+                    Text(entry.createdAt.formatted())
+                }
+                TableColumn("Process", value: \.processName)
+                TableColumn("Open files", value:\.openFileCount) { entry in
+                    Text(String(entry.filePaths.count))
+                }
+                TableColumn("Excel files", value: \.excelFileCount) { entry in
+                    Text(String(entry.excelFiles().count))
+                }
+                TableColumn("Word files", value: \.wordFileCount) { entry in
+                    Text(String(entry.wordFiles().count))
+                }
             }
-
-            TableColumn("PID") { entry in
-                Text(String(entry.pid))
+            .overlay {
+                if entries.isEmpty {
+                    ContentUnavailableView(
+                        "No diagnostics yet",
+                        systemImage: "checkmark.circle",
+                        description: Text("No termination attempts have been recorded.")
+                    )
+                }
             }
-            .width(70)
-
-            TableColumn("Process", value: \.processName)
-
-            TableColumn("Open files") { entry in
-                Text(String(entry.filePaths.count))
+            .frame(minHeight: 200)
+            VStack {
+                if let entry = selectedEntry {
+                    DiagnosticEntryDetailView(entry: entry)
+                } else {
+                    ContentUnavailableView(
+                        "Selected Process",
+                        systemImage: "cursorarrow.click",
+                        description: Text("Select a process to inspect.")
+                    )
+                }
             }
-
-            TableColumn("Excel files") { entry in
-                Text(String(entry.excelFiles().count))
-            }
-            
-            TableColumn("Word files") { entry in
-                Text(String(entry.wordFiles().count))
-            }
-        }
-        .overlay {
-            if entries.isEmpty {
-                ContentUnavailableView(
-                    "No diagnostics yet",
-                    systemImage: "checkmark.circle",
-                    description: Text("No termination attempts have been recorded.")
-                )
-            }
+            .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
         }
     }
 }

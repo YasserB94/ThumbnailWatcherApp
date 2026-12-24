@@ -39,6 +39,18 @@ final class DiagnosticEntry {
         self.systemCPUTime = process.sysCPUTime
     }
     
+    var openFileCount: Int {
+        filePaths.count
+    }
+
+    var excelFileCount: Int {
+        excelFiles().count
+    }
+
+    var wordFileCount: Int {
+        wordFiles().count
+    }
+    
     func excelFiles() -> [String] {
         return self.officeFiles(matching: Self.excelExtensions)
     }
