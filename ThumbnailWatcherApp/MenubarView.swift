@@ -81,7 +81,7 @@ struct MenubarView: View {
 }
 
 #Preview {
-    if let watcher = try? ThumbnailWatcher(onTerminated: {processes in }, processNames: []) {
+    if let watcher = try? ThumbnailWatcher(onTerminated: {_,_ in }, processNames: []) {
         MenubarView(vm:WatcherViewModel(watcher: watcher))
     }
 }

@@ -26,13 +26,14 @@ struct ThumbnailWatcherApp: App {
             let diagnostics = try ModelContainer(for: DiagnosticEntry.self)
             self.diagnostics = diagnostics
             let watcher = try ThumbnailWatcher(
-                onTerminated: { terminatedProcesses in
+                onTerminated: { _ ,terminatedProcesses in
                     print("Terminated \(terminatedProcesses.count) processes:")
+                    
                     for p in terminatedProcesses {
                         print(" \(p.info.name)")
                     }
                 },
-                onBeforeTerminationCallback: { process, filePaths in
+                onBeforeTerminationCallback: { _ , process, filePaths in
                     let ctx = ModelContext(diagnostics)
                     let entry = DiagnosticEntry(process: process, filePaths: filePaths)
                     ctx.insert(entry)
