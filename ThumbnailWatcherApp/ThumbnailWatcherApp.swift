@@ -33,9 +33,9 @@ struct ThumbnailWatcherApp: App {
                         print(" \(p.info.name)")
                     }
                 },
-                onBeforeTerminationCallback: { _ , process, filePaths in
+                onBeforeTerminationCallback: { incidentID , process, filePaths in
                     let ctx = ModelContext(diagnostics)
-                    let entry = DiagnosticEntry(process: process, filePaths: filePaths)
+                    let entry = DiagnosticEntry(incidentID: incidentID, process: process, filePaths: filePaths)
                     ctx.insert(entry)
                     try ctx.save()
                 },

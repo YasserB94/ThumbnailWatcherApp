@@ -28,8 +28,9 @@ final class DiagnosticEntry {
     var memoryUsage: UInt64
     var userCPUTime: UInt64
     var systemCPUTime: UInt64
+    var incidentID: UUID?
 
-    init(process: ThumbnailWatch.ProcessInfo, filePaths: [String]) {
+    init(incidentID: UUID,process: ThumbnailWatch.ProcessInfo, filePaths: [String]) {
         self.createdAt = .now
         self.pid = process.pid
         self.processName = process.name
@@ -37,6 +38,7 @@ final class DiagnosticEntry {
         self.memoryUsage = process.memUsage
         self.userCPUTime = process.userCPUTime
         self.systemCPUTime = process.sysCPUTime
+        self.incidentID = incidentID
     }
    
     /// Exclude things like /dev/tty222
