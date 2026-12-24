@@ -84,7 +84,9 @@ struct ThumbnailWatcherApp: App {
         
         Window("Diagnostics", id: "diagnostics") {
             DiagnosticsView()
-        }.defaultSize(width:800,height:800)
+        }
+        .modelContainer(self.diagnostics)
+        .defaultSize(width:800,height:800)
         
         
     }

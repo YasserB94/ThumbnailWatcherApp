@@ -15,8 +15,13 @@ final class DiagnosticEntry {
             "xls", "xlsx", "xlsm", "xlsb",
             "xlt", "xltx", "xltm", "xlam"
     ]
+    static let wordExtensions: Set<String> = [
+        "doc", "docx", "docm",
+        "dot", "dotx", "dotm"
+    ]
     
-    var timestamp: Date
+    @Attribute(originalName: "timestamp")
+    var createdAt: Date
     var pid: Int32
     var processName: String
     var filePaths: [String]
@@ -25,7 +30,7 @@ final class DiagnosticEntry {
     var systemCPUTime: UInt64
 
     init(process: ThumbnailWatch.ProcessInfo, filePaths: [String]) {
-        self.timestamp = .now
+        self.createdAt = .now
         self.pid = process.pid
         self.processName = process.name
         self.filePaths = filePaths
@@ -35,16 +40,25 @@ final class DiagnosticEntry {
     }
     
     func excelFiles() -> [String] {
+        return self.officeFiles(matching: Self.excelExtensions)
+    }
+    
+    func wordFiles() -> [String]{
+        return self.officeFiles(matching: Self.wordExtensions)
+    }
+    
+    private func officeFiles(matching extensions: Set<String>) -> [String] {
         return filePaths.filter { path in
             let url = URL(fileURLWithPath: path)
-            
+
+            // Office lock files
             guard !url.lastPathComponent.hasPrefix("~$") else {
-                  return false
+                return false
             }
-            
+
             let fileExtension = url.pathExtension.lowercased()
-            
-            return Self.excelExtensions.contains(fileExtension)
+
+            return extensions.contains(fileExtension)
         }
     }
 }
