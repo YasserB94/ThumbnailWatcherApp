@@ -15,7 +15,7 @@ struct ThumbnailWatcherApp: App {
     @State private var settings:AppSettings
     private let watcher: ThumbnailWatcher
     
-    private let diagnostics:ModelContainer
+    private let modelContainer:ModelContainer
     
     
     init() {
@@ -23,8 +23,8 @@ struct ThumbnailWatcherApp: App {
         self._settings = State(initialValue: settings)
         
         do {
-            let diagnostics = try ModelContainer(for: DiagnosticEntry.self)
-            self.diagnostics = diagnostics
+            let modelContainer = try ModelContainer(for: DiagnosticEntry.self, DetectedFile.self)
+            self.modelContainer = modelContainer
             let watcher = try ThumbnailWatcher(
                 onTerminated: { _ ,terminatedProcesses in
                     print("Terminated \(terminatedProcesses.count) processes:")
@@ -34,9 +34,19 @@ struct ThumbnailWatcherApp: App {
                     }
                 },
                 onBeforeTerminationCallback: { incidentID , process, filePaths in
-                    let ctx = ModelContext(diagnostics)
+                    // Store incident entry
+                    let ctx = ModelContext(modelContainer)
                     let entry = DiagnosticEntry(incidentID: incidentID, process: process, filePaths: filePaths)
                     ctx.insert(entry)
+                    
+                    // Store associated unique actual files
+                    for path in Set(entry.visibleFilePaths) {
+                        let file = try DetectedFile.firstOrInsert(path: path, context: ctx)
+                        // Associate to DiagnosticEntry
+                        entry.detectedFiles.append(file)
+                    }
+                    
+                   // Persist
                     try ctx.save()
                 },
                 terminationThreshold: settings.terminationThreshold,
@@ -86,7 +96,7 @@ struct ThumbnailWatcherApp: App {
         Window("Diagnostics", id: "diagnostics") {
             DiagnosticsView()
         }
-        .modelContainer(self.diagnostics)
+        .modelContainer(self.modelContainer)
         .defaultSize(width:800,height:800)
         
         

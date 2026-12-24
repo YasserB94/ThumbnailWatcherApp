@@ -11,6 +11,10 @@ import ThumbnailWatch
 
 @Model
 final class DiagnosticEntry {
+    /// ManyToMany Self<->DetectedFile
+    @Relationship(deleteRule: .nullify, inverse: \DetectedFile.entries)
+    var detectedFiles: [DetectedFile] = []
+    
     static let excelExtensions: Set<String> = [
             "xls", "xlsx", "xlsm", "xlsb",
             "xlt", "xltx", "xltm", "xlam"
