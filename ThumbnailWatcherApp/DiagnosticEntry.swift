@@ -38,6 +38,18 @@ final class DiagnosticEntry {
         self.userCPUTime = process.userCPUTime
         self.systemCPUTime = process.sysCPUTime
     }
+   
+    /// Exclude things like /dev/tty222
+    var visibleFilePaths: [String] {
+        
+        filePaths.filter { path in
+            !path.hasPrefix("/dev/")
+        }
+    }
+    
+    var visibleFileCount: Int {
+        return visibleFilePaths.count
+    }
     
     var openFileCount: Int {
         filePaths.count

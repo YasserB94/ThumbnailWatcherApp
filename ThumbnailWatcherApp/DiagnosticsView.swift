@@ -33,6 +33,10 @@ struct DiagnosticsView: View {
                 TableColumn("Open files", value:\.openFileCount) { entry in
                     Text(String(entry.filePaths.count))
                 }
+                TableColumn("Visible files", value:\.visibleFileCount) { entry in
+                    Text(String(entry.visibleFileCount))
+                }
+
                 TableColumn("Excel files", value: \.excelFileCount) { entry in
                     Text(String(entry.excelFiles().count))
                 }
