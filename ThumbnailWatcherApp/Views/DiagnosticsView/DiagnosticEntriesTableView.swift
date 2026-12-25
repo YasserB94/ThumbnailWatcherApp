@@ -44,11 +44,7 @@ struct DiagnosticEntriesTableView: View {
             }
             TableColumn("Process", value: \.processName)
             
-            TableColumn("Open files", value: \.openFileCount) { entry in
-                Text(String(entry.openFileCount))
-            }
-            
-            TableColumn("Visible files", value: \.visibleFileCount) { entry in
+            TableColumn("Files", value: \.visibleFileCount) { entry in
                 Text(String(entry.visibleFileCount))
             }
             
