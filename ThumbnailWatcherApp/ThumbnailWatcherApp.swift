@@ -38,7 +38,8 @@ struct ThumbnailWatcherApp: App {
                     let ctx = ModelContext(modelContainer)
                     let entry = DiagnosticEntry(incidentID: incidentID, process: process, filePaths: filePaths)
                     ctx.insert(entry)
-                    
+                   
+  
                     // Store associated unique actual files
                     for path in Set(entry.visibleFilePaths) {
                         let file = try DetectedFile.firstOrInsert(path: path, context: ctx)
@@ -51,7 +52,8 @@ struct ThumbnailWatcherApp: App {
                 },
                 terminationThreshold: settings.terminationThreshold,
                 interval: .seconds(settings.monitoringInterval),
-                processNames: ["bat"]
+                /// WARN: bat buffered and closed the file so the file was not detected on close.
+                processNames: ["gtail"]
             )
             self.watcher = watcher
             let vm = WatcherViewModel(watcher: watcher)

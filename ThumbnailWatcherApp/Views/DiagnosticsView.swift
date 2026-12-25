@@ -10,14 +10,15 @@ import SwiftData
 struct DiagnosticsView: View {
     var body: some View {
         TabView {
+            DetectedFilesView()
+                .tabItem{
+                    Label("Files", systemImage: "document")
+                }
             ProcessHistoryView()
                 .tabItem {
                     Label("History", systemImage: "clock")
                 }
-            Text("Hello Tabs")
-                .tabItem{
-                    Label("Other Tab", systemImage: "todo")
-                }
+           
         }
     }
 }
