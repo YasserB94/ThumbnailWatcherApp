@@ -32,7 +32,7 @@ struct DiagnosticEntriesTableView: View {
         }
     }
     
-
+    
     
     var body: some View {
         let groups = self.entriesByIncidentUUID
@@ -41,6 +41,23 @@ struct DiagnosticEntriesTableView: View {
         Table(of: DiagnosticEntry.self,selection: $selectedEntryID, sortOrder: $entriesSortOrder){
             TableColumn("Date", value: \.createdAt) {entry in
                 Text(entry.createdAt.formatted())
+            }
+            TableColumn("Process", value: \.processName)
+            
+            TableColumn("Open files", value: \.openFileCount) { entry in
+                Text(String(entry.openFileCount))
+            }
+            
+            TableColumn("Visible files", value: \.visibleFileCount) { entry in
+                Text(String(entry.visibleFileCount))
+            }
+            
+            TableColumn("Excel files", value: \.excelFileCount) { entry in
+                Text(String(entry.excelFileCount))
+            }
+            
+            TableColumn("Word files", value: \.wordFileCount) { entry in
+                Text(String(entry.wordFileCount))
             }
         } rows :{
             ForEach(ids, id:\.self) { incidentID in
