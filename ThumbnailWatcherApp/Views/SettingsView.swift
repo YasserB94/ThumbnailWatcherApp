@@ -7,18 +7,43 @@
 
 import SwiftUI
 import SwiftData
+import ServiceManagement
 
 struct SettingsView: View {
-    @Environment(\.modelContext) private var modelContext
     @Bindable var settings: AppSettings
+   
+    // Start at login
+    @State private var launchAtLogin = false
+    private let loginService = SMAppService.mainApp
 
-    
+
+   // Delete all
+    @Environment(\.modelContext) private var modelContext
     @State private var confirmClear = false
     @State private var showError = false
     @State private var errorMessage = ""
 
     var body: some View {
         Form {
+            Section {
+                Toggle("Open at login", isOn: $launchAtLogin)
+                    .onChange(of: self.launchAtLogin) {
+                        self.updateLoginItem(shouldBeEnabled: self.launchAtLogin)
+                    }
+                    .onAppear {
+                        self.launchAtLogin = loginService.status == .enabled
+                    }
+                    }
+
+                if loginService.status == .requiresApproval {
+                    Button("Open Login Items Settings…") {
+                        SMAppService.openSystemSettingsLoginItems()
+                    }
+                }
+            } footer: {
+                Text("Automatically open ThumbnailWatcher when you log in to your Mac.")
+            }
+            
             Section {
                 Toggle(
                     "Start monitoring on launch",
@@ -78,6 +103,27 @@ struct SettingsView: View {
             Text(errorMessage)
         }
     }
+    private func updateLoginItem(shouldBeEnabled: Bool) {
+        let isEnabled = self.loginService.status == .enabled
+
+        guard shouldBeEnabled != isEnabled else {
+            return
+        }
+
+        do {
+            if shouldBeEnabled {
+                try self.loginService.register()
+            } else {
+                try self.loginService.unregister()
+            }
+        } catch {
+            self.errorMessage = error.localizedDescription
+            self.showError = true
+        }
+
+        self.launchAtLogin = loginService.status == .enabled
+    }
+    
     private func clearDiagnostics() {
         do {
             // Fetch and remove relationships
