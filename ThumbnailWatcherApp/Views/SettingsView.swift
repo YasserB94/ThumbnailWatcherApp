@@ -56,7 +56,7 @@ struct SettingsView: View {
                 Stepper(
                     "Process limit: \(settings.terminationThreshold)",
                     value: $settings.terminationThreshold,
-                    in: 5...50
+                    in: 5...20
                 )
             } footer: {
                 Text("When \(settings.terminationThreshold + 1) processes are found all will be stopped.")
