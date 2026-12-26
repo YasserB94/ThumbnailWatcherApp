@@ -25,6 +25,23 @@ struct ThumbnailWatcherApp: App {
         do {
             let modelContainer = try ModelContainer(for: DiagnosticEntry.self, DetectedFile.self)
             self.modelContainer = modelContainer
+            Task.detached(priority: .background) {
+                // Unless cancelled clean up old records every 24h
+                while !Task.isCancelled {
+                    do {
+                        try DiagnosticStore.cleanup(container: modelContainer)
+                    }catch {
+                        print("Diagnostic cleanup failed: \(error)")
+                    }
+                    do {
+                        try await Task.sleep(for: .seconds(86_400))
+                    }catch {
+                        // be safe, if sleep fails stop all cleanup till relaunch
+                        break
+                    }
+                }
+            }
+            
             let watcher = try ThumbnailWatcher(
                 onTerminated: { incidentID ,terminatedProcesses in
                     do {
