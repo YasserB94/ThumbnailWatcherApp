@@ -1,73 +1,62 @@
 # ThumbnailWatcher
-ThumbnailWatcher is a macOS menu bar app designed to help investigate
-and mitigate runaway thumbnail generation processes.
 
-When working with certain documents, particularly Microsoft Office
-files, thumbnail processes can accumulate, causing excessive CPU usage
-and making macOS unresponsive.
+ThumbnailWatcher is a macOS menu bar app that helps you find documents associated with runaway Quick Look thumbnail generation. When too many thumbnail processes build up, it force-quits them and records which files they had open.
 
-ThumbnailWatcher monitors these processes, automatically force-quits
-them when they exceed a configurable limit, and records which files
-they had open to help identify potentially problematic documents.
+If your Mac slows down while you work with Microsoft Office files, check which workbooks or documents appear across multiple incidents. That can help you decide which files to investigate or re-save. ThumbnailWatcher is a workaround for the slowdown. It doesn't fix the underlying cause.
 
-> [!NOTE]
-> ThumbnailWatcher is a workaround and diagnostic tool. It does not
-> resolve the underlying cause of the thumbnail generation issue.
+## Install
 
+Requires **macOS 14.6 or later** on Apple silicon or Intel.
 
 > [!WARNING]
-> Monitoring starts on first launch. By default, if the combined count of `WebThumbnailExtension` and `OfficeThumbnailExtension` reaches 10 or more at a check, the watcher attempts to force-quit **all matching processes** using `SIGKILL`.
+> Monitoring starts automatically on first launch. Every 5 seconds, ThumbnailWatcher counts `WebThumbnailExtension` and `OfficeThumbnailExtension` processes together. If it finds 10 or more, it attempts to force-quit **all matching processes** using `SIGKILL`. This can interrupt legitimate thumbnail generation.
 
-## Goal
-Identify Microsoft Office files that choke the Quicklook preview generaiton on macOS to be able to remove/re-save them.
-
-## Installation
-
-Requires macOS 14.6 or later.
-
-1. Download the latest ZIP from [Releases](../../releases).
-2. Extract the archive.
-3. Move ThumbnailWatcherApp to your Applications folder.
-4. Launch the application.
+1. Open [GitHub Releases](https://github.com/YasserB94/ThumbnailWatcherApp/releases/latest). Under **Assets**, download **ThumbnailWatcherApp.zip**. The **Source code** archives are for developers.
+2. Double-click the ZIP in Finder, then drag **ThumbnailWatcherApp.app** to **Applications**.
+3. Open **ThumbnailWatcherApp** from Applications and look for the desk lamp in the menu bar.
 
 > [!IMPORTANT]
-> The application is not signed with an Apple Developer ID or notarized.
-> macOS may prevent it from opening. Only proceed if you trust the
-> application and its source.
->
-> See [Apple's instructions](https://support.apple.com/en-us/102445)
-> for opening applications from unidentified developers.
+> The release build isn't signed with an Apple Developer ID or notarized. macOS may block it from opening. Review [Apple’s guidance on opening apps from unidentified developers](https://support.apple.com/en-us/102445) and proceed only if you trust the app and its source.
+
+## Find and use the menu bar app
+
+<img src="art/menubaricon.webp" width="37" alt="Desk lamp icon in the macOS menu bar"> **Click the desk lamp** near the top-right corner of your screen. ThumbnailWatcher runs in the menu bar, so you won't see a Dock icon or a main window when it launches.
+
+| Monitoring active | Monitoring stopped |
+| --- | --- |
+| <img src="art/menubarwindow_monitoring-active.webp" width="290" alt="Menu showing a green status dot and Stop monitoring"> | <img src="art/menubarwindow.webp" width="290" alt="Menu showing a gray status dot and Start monitoring"> |
+| Choose **Stop monitoring** to pause checks and keep the app open. | Choose **Start monitoring** to resume checks. |
+
+In either state, choose **Open Diagnostics** to review past incidents or **Settings** to adjust monitoring. **Quit Application** stops monitoring and removes the lamp from the menu bar until you reopen the app.
 
 ## Monitoring settings
 
-The watcher checks the combined count of matching processes every **5 seconds** by default. With a limit of **9**, six web and three Office thumbnail processes can run together. If a tenth is present at the next check, the watcher attempts to stop all ten.
-
 | Setting | What it controls |
 | --- | --- |
-| Open at login | Launches the app when you sign in to macOS. |
+| Open at login | Opens ThumbnailWatcher when you sign in to macOS. |
 | Start monitoring on launch | Starts checking processes whenever the app opens. Enabled by default. |
-| Process limit | Allows 5–20 matching processes before the next match triggers termination. |
-| Check interval | Sets the time between checks, from 1 to 60 seconds. |
+| Process limit | Sets the maximum combined count allowed, from 5 to 20. The default is **9**. |
+| Check interval | Sets the time between checks, from 1 to 60 seconds. The default is **5 seconds**. |
+
+For example, six web and three Office thumbnail processes are within the default limit. If a tenth is present at the next check, the watcher attempts to stop all ten.
 
 <img src="art/settings.webp" width="390" alt="Settings for login, monitoring, process limit, check interval, and diagnostic history">
 
 ## Investigate a recurring problem
 
-Choose **Open Diagnostics** from the menu bar. Each time the watcher exceeds the limit, it groups the processes it terminates into one incident.
+Click the desk lamp and choose **Open Diagnostics**. Each time the watcher finds more processes than the limit allows, it groups the processes it terminates into one incident.
 
 ### Files
 
-Start here to see which documents turn up repeatedly. **Incidents** counts separate events, while **Occurrences** counts how many process records mention the file.
-A workbook open in six processes during one incident contributes one incident and six occurrences.
+Start with **Files** to see which documents turn up repeatedly. **Incidents** counts separate events, while **Occurrences** counts how many process records mention the file. A workbook open in six processes during one incident contributes one incident and six occurrences.
 
-Filter by Office, Excel, Word, or PDF and use **Open in Finder** to locate a file. 
-Repeated appearances are a clue. They don't prove the document caused the problem.
+Filter by **Office**, **Excel**, **Word**, or **PDF** and choose **Open in Finder** to locate a file. Repeated appearances are a clue. They don't prove the document caused the problem.
 
 ![Files ranked by incident count with first and last detection dates](art/diagnostic_filestab.webp)
 
 ### History
 
-Select a process to inspect its PID, memory use, CPU time, and the files it had open. A file that closed before the check may be missing. The screenshots use `gtail` as a test process.
+Select a process to inspect its PID, memory use, CPU time, and open files. Only files that were still open and accessible during inspection can appear here. The screenshot shows a test run with `gtail`.
 
 ![History with a selected process and its open files](art/diagnostics_processestab_withdetail.webp)
 
@@ -77,27 +66,14 @@ ThumbnailWatcher stores process details and file paths locally using SwiftData. 
 
 To remove all records sooner, choose **Settings → Clear diagnostic history…**. Clearing history leaves the original files untouched.
 
-## Build and run using XCode
+## Build from source
 
-The app targets macOS 14.6 or later. The project was last updated with Xcode 27.3 and uses the [ThumbnailWatcher Swift package](https://github.com/YasserB94/ThumbnailWatcher).
+The project was last updated with Xcode 27.3 and uses the [ThumbnailWatcher Swift package](https://github.com/YasserB94/ThumbnailWatcher).
 
 1. Open `ThumbnailWatcherApp.xcodeproj` in Xcode and let Swift Package Manager resolve the dependency.
 2. Select the **ThumbnailWatcherApp** scheme and **My Mac**. Choose your signing team if Xcode asks, then press **⌘R**.
-3. Click the desk lamp <img src="art/menubaricon.webp" width="37" alt="ThumbnailWatcher menu bar icon"> in the menu bar to check monitoring status, pause monitoring, or open Diagnostics.
+3. [Click the desk lamp in the menu bar](#find-and-use-the-menu-bar-app) to check monitoring status.
 
-| Monitoring stopped | Monitoring active |
-| --- | --- |
-| <img src="art/menubarwindow.webp" width="290" alt="Menu with Start monitoring"> | <img src="art/menubarwindow_monitoring-active.webp" width="290" alt="Menu with Stop monitoring"> |
-\
+## AI disclosure
 
-## Limitations
-
-- Legitimate bursts of thumbnail generation may trigger termination.
-- Only files that are still open and accessible during inspection
-  can be recorded.
-- Frequently detected files are potential suspects. Their presence
-  does not establish causality.
-- Monitoring stops when the application quits.
-
-## AI Disclosure
-- AI was used for documentation and review purposes.
+AI was used for documentation and review.
