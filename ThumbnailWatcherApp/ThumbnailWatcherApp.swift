@@ -26,29 +26,15 @@ struct ThumbnailWatcherApp: App {
             let modelContainer = try ModelContainer(for: DiagnosticEntry.self, DetectedFile.self)
             self.modelContainer = modelContainer
             let watcher = try ThumbnailWatcher(
-                onTerminated: { _ ,terminatedProcesses in
-                    print("Terminated \(terminatedProcesses.count) processes:")
-                    
-                    for p in terminatedProcesses {
-                        print(" \(p.info.name)")
+                onTerminated: { incidentID ,terminatedProcesses in
+                    do {
+                        try DiagnosticStore.saveIncident(
+                            incidentID: incidentID, processes: terminatedProcesses,
+                            container: modelContainer
+                        )
+                    }catch {
+                        fatalError("Failed to persist diagnostics: \(error.localizedDescription)")
                     }
-                },
-                onBeforeTerminationCallback: { incidentID , process, filePaths in
-                    // Store incident entry
-                    let ctx = ModelContext(modelContainer)
-                    let entry = DiagnosticEntry(incidentID: incidentID, process: process, filePaths: filePaths)
-                    ctx.insert(entry)
-                   
-  
-                    // Store associated unique actual files
-                    for path in Set(entry.visibleFilePaths) {
-                        let file = try DetectedFile.firstOrInsert(path: path, context: ctx)
-                        // Associate to DiagnosticEntry
-                        entry.detectedFiles.append(file)
-                    }
-                    
-                   // Persist
-                    try ctx.save()
                 },
                 terminationThreshold: settings.terminationThreshold,
                 interval: .seconds(settings.monitoringInterval),
