@@ -50,7 +50,7 @@ struct ThumbnailWatcherApp: App {
                             container: modelContainer
                         )
                     }catch {
-                        fatalError("Failed to persist diagnostics: \(error.localizedDescription)")
+                        print("Failed to persist diagnostics: \(error.localizedDescription)")
                     }
                 },
                 terminationThreshold: settings.terminationThreshold,
