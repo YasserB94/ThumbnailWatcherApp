@@ -94,6 +94,7 @@ struct ThumbnailWatcherApp: App {
         Settings{
             SettingsView( settings: self.settings)
         }
+        .modelContainer(self.modelContainer)
         
         Window("Diagnostics", id: "diagnostics") {
             DiagnosticsView()
