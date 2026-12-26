@@ -55,8 +55,6 @@ struct ThumbnailWatcherApp: App {
                 },
                 terminationThreshold: settings.terminationThreshold,
                 interval: .seconds(settings.monitoringInterval),
-                /// WARN: bat buffered and closed the file so the file was not detected on close.
-                processNames: ["gtail"]
             )
             self.watcher = watcher
             let vm = WatcherViewModel(watcher: watcher)
