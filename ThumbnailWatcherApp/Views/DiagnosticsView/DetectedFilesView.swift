@@ -30,7 +30,7 @@ struct DetectedFilesView: View {
         case word = "Word"
         case pdf = "PDF"
     }
-    @State private var selectedFilter: FileFilter = .office
+    @State private var selectedFilter: FileFilter = .all
     
     private var filteredFiles: [DetectedFile] {
         guard selectedFilter != .all else {
