@@ -76,4 +76,4 @@ The project was last updated with Xcode 27.3 and uses the [ThumbnailWatcher Swif
 
 ## AI disclosure
 
-AI was used for documentation and review.
+AI-assisted tools were used during development, code review and documentation.
