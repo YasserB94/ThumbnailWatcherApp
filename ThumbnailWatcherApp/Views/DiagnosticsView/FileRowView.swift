@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct DiagnosticEntryDetailFileRowView: View {
+struct FileRowView: View {
     let path:String
     let url:URL
     let exists:Bool
@@ -56,5 +56,5 @@ struct DiagnosticEntryDetailFileRowView: View {
 }
 
 #Preview {
-    DiagnosticEntryDetailFileRowView(path: "/dev/null")
+    FileRowView(path: "/dev/null")
 }

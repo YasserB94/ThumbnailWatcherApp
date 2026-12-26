@@ -20,7 +20,7 @@ struct DiagnosticEntryDetailView: View {
                 .font(.headline)
 
             List(entry.visibleFilePaths.indices, id: \.self) { i in
-                DiagnosticEntryDetailFileRowView(path: entry.visibleFilePaths[i])
+                FileRowView(path: entry.visibleFilePaths[i])
             }
             .listStyle(.bordered)
         }

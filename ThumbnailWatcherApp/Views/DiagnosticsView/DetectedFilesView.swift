@@ -30,7 +30,7 @@ struct DetectedFilesView: View {
             sortOrder: $sortOrder
         ){
             TableColumn("File", value: \.path){ file in
-                DiagnosticEntryDetailFileRowView(path: file.path)
+                FileRowView(path: file.path)
             }
             
             TableColumn("Incidents", value: \.incidentCount) {file in
