@@ -91,4 +91,15 @@ final class DiagnosticEntry {
             return extensions.contains(fileExtension)
         }
     }
+    
+    /// delete this record from the given context
+    func delete(ctx:ModelContext) throws {
+        do {
+            ctx.delete(self)
+            try ctx.save()
+        }catch {
+            ctx.rollback()
+            throw error
+        }
+    }
 }

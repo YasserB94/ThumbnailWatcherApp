@@ -10,7 +10,8 @@ import SwiftData
 
 struct DetectedFilesView: View {
     @Query private var files: [DetectedFile]
-    
+    @Environment(\.modelContext) private var modelContext
+
     @State private var sortOrder = [
         KeyPathComparator(\DetectedFile.incidentCount, order:.reverse),
         KeyPathComparator(\DetectedFile.occurenceCount, order: .reverse)
@@ -50,10 +51,38 @@ struct DetectedFilesView: View {
             TableColumn("Last seen", sortUsing: KeyPathComparator(\DetectedFile.lastSeen)) { file in
                 Text(file.lastSeen?.formatted() ?? "—")
             }
-       
+        }
+        .onDeleteCommand {
+            do {
+                guard let fileId = self.selectedFileID else {
+                    return
+                }
+                try self.deleteRecord(id: fileId)
+            }catch {
+                fatalError("Record deletion failed:\(error.localizedDescription)")
+            }
+        }
+        .contextMenu(forSelectionType: DetectedFile.ID.self) { ids in
+            if let id = ids.first {
+                Button("Delete entry", role: .destructive){
+                    do {
+                        try self.deleteRecord(id: id)
+                    }catch {
+                        fatalError("Record deletion failed:\(error.localizedDescription)")
+                    }
+                }
+            }
             
         }
-        
+    }
+    private func deleteRecord(id: DetectedFile.ID) throws {
+        guard let entry = self.files.first(where: { $0.id == id }) else {
+            return
+        }
+        if self.selectedFileID == id {
+            self.selectedFileID = nil
+        }
+        try entry.delete(ctx: self.modelContext)
     }
 }
 

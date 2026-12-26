@@ -11,6 +11,7 @@ import SwiftData
 struct ProcessHistoryView: View {
     @Query private var entries: [DiagnosticEntry]
     
+    
     @State private var selectedEntryID: DiagnosticEntry.ID?
     
     private var selectedEntry:DiagnosticEntry? {

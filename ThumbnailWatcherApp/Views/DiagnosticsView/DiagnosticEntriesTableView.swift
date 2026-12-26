@@ -6,8 +6,11 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct DiagnosticEntriesTableView: View {
+    @Environment(\.modelContext) private var modelContext
+    
     private typealias EntriesByIncidentIdGroups = [UUID?: [DiagnosticEntry]]
     let entries: [DiagnosticEntry]
     
@@ -66,6 +69,28 @@ struct DiagnosticEntriesTableView: View {
                 }
             }
         }
+        .onDeleteCommand {
+            do {
+                guard let entryId = self.selectedEntryID else { return }
+                try self.deleteEntry(id: entryId)
+            }catch {
+                fatalError("Record deletion failed \(error.localizedDescription)")
+            }
+        }
+        .contextMenu(forSelectionType: DiagnosticEntry.ID.self) { ids in
+            if let id = ids.first {
+                Button("Delete entry", role: .destructive){
+                    do {
+                        try self.deleteEntry(id: id)
+                    } catch  {
+                        fatalError("Record deletion failed \(error.localizedDescription)")
+                    }
+                    
+                }
+            }
+            
+            
+        }
     }
     
     private func incidentTitle(_ id: UUID?, processCount: Int) -> String {
@@ -73,6 +98,16 @@ struct DiagnosticEntriesTableView: View {
             return "Entries without incident ID"
         }
         return "Incident \(id.uuidString.prefix(8)) - \(processCount) processes"
+    }
+    
+    private func deleteEntry(id: DiagnosticEntry.ID) throws {
+        guard let entry = entries.first(where: { $0.id == id }) else {
+            return
+        }
+        if(selectedEntryID == id){
+           selectedEntryID = nil
+        }
+        try entry.delete(ctx: self.modelContext)
     }
 }
 

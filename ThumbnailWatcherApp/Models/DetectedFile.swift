@@ -62,4 +62,14 @@ final class DetectedFile {
         }
         return existing
     }
+    /// delete this record from the given context
+    func delete(ctx:ModelContext) throws {
+        do {
+            ctx.delete(self)
+            try ctx.save()
+        }catch {
+            ctx.rollback()
+            throw error
+        }
+    }
 }
