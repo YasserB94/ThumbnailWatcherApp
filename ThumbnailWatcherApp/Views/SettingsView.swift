@@ -33,7 +33,6 @@ struct SettingsView: View {
                     .onAppear {
                         self.launchAtLogin = loginService.status == .enabled
                     }
-                    }
 
                 if loginService.status == .requiresApproval {
                     Button("Open Login Items Settings…") {
