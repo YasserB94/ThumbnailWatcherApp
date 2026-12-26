@@ -96,6 +96,7 @@ struct ThumbnailWatcherApp: App {
         
         Settings{
             SettingsView( settings: self.settings)
+                .frame(minHeight: 600)
         }
         .modelContainer(self.modelContainer)
         
