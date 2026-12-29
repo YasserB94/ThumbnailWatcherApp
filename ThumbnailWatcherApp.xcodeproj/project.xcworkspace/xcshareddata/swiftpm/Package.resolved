@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/YasserB94/ThumbnailWatcher",
       "state" : {
-        "revision" : "8d9c796084459abc15e6324b7e3b38bf8cb2a466",
-        "version" : "0.3.3"
+        "revision" : "2d924be2ee70560fd1d9c7ddc2e57fe686477841",
+        "version" : "0.4.0"
       }
     }
   ],
