@@ -9,7 +9,7 @@ If your Mac slows down while you work with Microsoft Office files, check which w
 Requires **macOS 14.6 or later** on Apple silicon or Intel.
 
 > [!WARNING]
-> Monitoring starts automatically on first launch. Every 5 seconds, ThumbnailWatcher counts `WebThumbnailExtension` and `OfficeThumbnailExtension` processes together. If it finds 10 or more, it attempts to force-quit **all matching processes** using `SIGKILL`. This can interrupt legitimate thumbnail generation.
+> Monitoring starts automatically on first launch. Every 5 seconds, ThumbnailWatcher counts `WebThumbnailExtension`, `OfficeThumbnailExtension`, and `WebThumbnailExtension Web Content` processes together. If it finds 10 or more, it attempts to force-quit **all matching processes** using `SIGKILL`. This can interrupt legitimate thumbnail generation.
 
 1. Open [GitHub Releases](https://github.com/YasserB94/ThumbnailWatcherApp/releases/latest). Under **Assets**, download **ThumbnailWatcherApp.zip**. The **Source code** archives are for developers.
 2. Double-click the ZIP in Finder, then drag **ThumbnailWatcherApp.app** to **Applications**.
@@ -56,7 +56,11 @@ Filter by **Office**, **Excel**, **Word**, or **PDF** and choose **Open in Finde
 
 ### History
 
-Select a process to inspect its PID, memory use, CPU time, and open files. Only files that were still open and accessible during inspection can appear here. The screenshot shows a test run with `gtail`.
+Select a process to inspect its PID, memory use, CPU time, and open files. A helper matched by its display name may appear here under its system process name.
+
+An incident can show **0 files** even when the watcher successfully sent the termination signal. Only files still open and accessible at the time of inspection can appear here.
+
+The screenshot shows a test run with `gtail`.
 
 ![History with a selected process and its open files](art/diagnostics_processestab_withdetail.webp)
 
